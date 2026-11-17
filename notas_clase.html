@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Listas simplemente enlazadas en C: apuntadores, memoria y búsqueda</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #FFFFFF;
+      --ink: #0F172A;
+      --ink2: #334155;
+      --mute: #475569;
+      --hair: #CBD5E1;
+      --accent: #1D4ED8;
+      --accent-text: #1E3A8A;
+      --accent-2: #047857;
+      --accent-2-text: #065F46;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 1rem;
+      line-height: 1.65;
+      padding: 68px clamp(24px, 10.4vw, 112px) 92px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: 24px;
+    }
+    .col-full { grid-column: 1 / -1; }
+    .col-main { grid-column: 1 / 10; }
+    .col-left { grid-column: 1 / 5; }
+    .col-right { grid-column: 5 / -1; }
+    .measure { max-width: 68ch; }
+    h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(2.5rem, 4.2vw, 3.375rem);
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      margin: 0 0 20px;
+      text-wrap: balance;
+    }
+    h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.5rem, 2.4vw, 1.95rem);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      margin: 0 0 18px;
+      text-wrap: balance;
+    }
+    h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--ink);
+      margin: 24px 0 10px;
+    }
+    p { margin: 0 0 16px; color: var(--ink2); }
+    p strong { color: var(--ink); font-weight: 600; }
+    .deck {
+      font-size: 1.15rem;
+      line-height: 1.55;
+      color: var(--ink2);
+      max-width: 64ch;
+      margin: 0 0 32px;
+    }
+    .hero {
+      padding-bottom: 44px;
+      border-bottom: 1px solid var(--hair);
+    }
+    .hero-metric {
+      border-left: 2px solid var(--accent);
+      padding-left: 20px;
+      align-self: end;
+    }
+    .hero-num {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(3rem, 5vw, 4.25rem);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      color: var(--accent-text);
+      margin: 0 0 8px;
+    }
+    .hero-cap {
+      font-size: 0.92rem;
+      line-height: 1.45;
+      color: var(--mute);
+      margin: 0;
+    }
+    .sec {
+      margin-top: 64px;
+      padding-top: 40px;
+      border-top: 1px solid var(--hair);
+    }
+    .sec-first { margin-top: 52px; }
+    code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.88em;
+      color: var(--accent-text);
+      font-weight: 500;
+    }
+    pre {
+      margin: 20px 0 24px;
+      padding: 4px 0 4px 20px;
+      border-left: 3px solid var(--accent);
+      overflow-x: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.875rem;
+      line-height: 1.6;
+      color: var(--ink);
+    }
+    pre code { color: var(--ink); font-size: inherit; font-weight: 400; }
+    .kw { color: var(--accent-text); font-weight: 600; }
+    .ty { color: var(--accent-2-text); font-weight: 600; }
+    .cm { color: var(--mute); }
+    .strip-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 28px;
+      margin: 28px 0 8px;
+      padding-top: 22px;
+      border-top: 1px solid var(--hair);
+    }
+    .strip-item h3 { margin-top: 0; font-size: 1.05rem; }
+    .strip-item p { font-size: 0.95rem; margin-bottom: 0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 24px 0 28px;
+      font-size: 0.95rem;
+    }
+    th {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-align: left;
+      color: var(--mute);
+      padding: 10px 14px 10px 0;
+      border-bottom: 2px solid var(--ink);
+    }
+    td {
+      padding: 12px 14px 12px 0;
+      border-bottom: 1px solid var(--hair);
+      color: var(--ink2);
+      vertical-align: top;
+    }
+    td:first-child { font-weight: 600; color: var(--ink); }
+    .num {
+      white-space: nowrap;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.88rem;
+      color: var(--ink);
+    }
+    figure { margin: 32px 0 36px; }
+    .fig-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.12rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin: 0 0 12px;
+    }
+    figcaption {
+      font-size: 0.85rem;
+      color: var(--mute);
+      margin-top: 10px;
+      line-height: 1.45;
+    }
+    svg { display: block; width: 100%; height: auto; }
+    blockquote {
+      margin: 36px 0;
+      padding: 4px 0 4px 24px;
+      border-left: 3px solid var(--accent);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.3rem, 2.1vw, 1.65rem);
+      font-weight: 500;
+      line-height: 1.35;
+      color: var(--ink);
+      max-width: 46ch;
+    }
+    @media (max-width: 860px) {
+      .col-main, .col-left, .col-right { grid-column: 1 / -1; }
+      .hero-metric { margin-top: 24px; }
+      .strip-3 { grid-template-columns: 1fr; gap: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="grid hero">
+    <div class="col-main" style="grid-column: 1 / 9;">
+      <h1>Listas simplemente enlazadas en C: estructuras, apuntadores y memoria dinámica</h1>
+      <p class="deck">Síntesis técnica de la sesión de clase sobre representación de nodos con <code>struct</code>, enlace híbrido en Stack y Heap mediante <code>malloc()</code>, búsqueda secuencial y su extensión natural hacia pilas (<em>Stack</em>).<br/><strong>Alumno:</strong> Joel Morales Gutiérrez &middot; <strong>Materia:</strong> Algoritmos y Estructuras de Datos &middot; <strong>UPIIP - IPN</strong></p>
+    </div>
+    <div class="hero-metric" style="grid-column: 9 / -1;">
+      <p class="hero-num">24 B</p>
+      <p class="hero-cap">Tamaño típico en arquitectura de 64 bits para un nodo con <code>int a</code>, <code>double b</code> y un apuntador <code>*next</code> (incluyendo alineación de memoria).</p>
+    </div>
+  </header>
+
+  <section class="grid sec-first">
+    <div class="col-main measure">
+      <h2>Los arreglos fijan el tamaño en compilación; las listas enlazan nodos dispersos</h2>
+      <p>Un arreglo estático como <code>int A[30];</code> reserva un bloque contiguo de memoria cuyo tamaño queda fijo desde la compilación. Esa contigüidad permite acceso directo en tiempo constante <code>O(1)</code> calculando un desplazamiento desde la dirección base, pero impide que la estructura crezca o decrezca durante la ejecución sin reasignar todo el bloque.</p>
+      <p>Una <strong>lista simplemente enlazada</strong> (<em>Singly Linked List</em>) resuelve esa rigidez organizando los datos como una secuencia de nodos independientes. Cada nodo ocupa su propia región en memoria y contiene únicamente dos componentes lógicos: la carga útil (uno o varios campos de datos) y un único enlace (apuntador) hacia el nodo sucesor. El punto de entrada a la estructura es un apuntador externo llamado <code>first_ptr</code>, el cual <strong>no es un nodo</strong>, sino una variable que guarda la dirección de memoria del primer elemento o <code>NULL</code> cuando la lista está vacía.</p>
+    </div>
+
+    <div class="col-full">
+      <table>
+        <thead>
+          <tr>
+            <th>Criterio técnico</th>
+            <th>Arreglo estático (<code>int A[30]</code>)</th>
+            <th>Lista simplemente enlazada (<code>node_t *</code>)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Disposición en memoria</td>
+            <td>Contigua; todas las celdas son adyacentes en RAM.</td>
+            <td>No contigua; cada nodo reside en su propia dirección.</td>
+          </tr>
+          <tr>
+            <td>Capacidad y crecimiento</td>
+            <td>Fija en tiempo de compilación; no puede crecer ni reducirse.</td>
+            <td>Dinámica en ejecución mediante <code>malloc()</code> y <code>free()</code>.</td>
+          </tr>
+          <tr>
+            <td>Acceso a un elemento</td>
+            <td class="num">O(1) — acceso directo por índice</td>
+            <td class="num">O(n) — recorrido secuencial desde first_ptr</td>
+          </tr>
+          <tr>
+            <td>Sobrecosto de memoria</td>
+            <td>Nulo; solo almacena los datos.</td>
+            <td>Un apuntador adicional (<code>*next</code>, 8 bytes en 64 bits) por nodo.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="grid sec">
+    <div class="col-left">
+      <h2>Un struct encapsula datos heterogéneos y un puntero autorreferenciado</h2>
+    </div>
+    <div class="col-right measure">
+      <p>En C, un <code>struct</code> define una región en memoria que agrupa variables de distinto tipo de manera contigua bajo un mismo bloque encapsulado. Para construir un nodo de lista enlazada se emplea una estructura autorreferenciada: uno de sus campos es un apuntador al mismo tipo de estructura.</p>
+      <pre><code><span class="kw">typedef struct</span> node {
+    <span class="ty">int</span> a;
+    <span class="ty">double</span> b;
+    <span class="kw">struct</span> node *next;
+} <span class="ty">node_t</span>;</code></pre>
+      <p>Un detalle fundamental de sintaxis en C es que dentro del bloque todavía no existe el alias <code>node_t</code>, porque el compilador aún está leyendo la definición. Por ello, el enlace debe declararse explícitamente como <code>struct node *next;</code> y no como <code>node_t *next;</code>.</p>
+    </div>
+  </section>
+</body>
+</html>

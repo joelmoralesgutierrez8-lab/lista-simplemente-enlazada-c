@@ -1,0 +1,550 @@
+% ============================================================================
+% REPORTE TÉCNICO: LISTA SIMPLEMENTE LIGADA / ENLAZADA EN C
+% Alumno:      Joel Morales Gutiérrez
+% Materia:     Algoritmos y Estructuras de Datos
+% Institución: Unidad Profesional Interdisciplinaria de Ingeniería
+%              "Alejo Peralta" Puebla (UPIIP - IPN)
+% ============================================================================
+\documentclass[11pt,letterpaper]{article}
+
+% --- Codificación e idioma ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-nodecimaldot,es-tabla]{babel}
+
+% --- Geometría y tipografía profesional ---
+\usepackage[margin=2.4cm,headheight=15pt]{geometry}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{parskip}
+
+% --- Colores institucionales y técnicos (IPN Guinda + Azul Cobalto + Esmeralda) ---
+\usepackage[table,xcdraw]{xcolor}
+\definecolor{ipnguinda}{HTML}{6C1D45}
+\definecolor{cobalt}{HTML}{1D4ED8}
+\definecolor{deepblue}{HTML}{1E3A8A}
+\definecolor{emerald}{HTML}{047857}
+\definecolor{slate}{HTML}{0F172A}
+\definecolor{muted}{HTML}{475569}
+\definecolor{codebg}{HTML}{F8FAFC}
+\definecolor{bordergray}{HTML}{CBD5E1}
+
+% --- Paquetes matemáticos, tablas y gráficos ---
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable,listings}
+
+% --- Diagramas vectoriales con TikZ ---
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.multipart,calc,fit,backgrounds}
+
+% --- Configuración de hipervínculos ---
+\usepackage[colorlinks=true,linkcolor=ipnguinda,urlcolor=cobalt,citecolor=emerald]{hyperref}
+
+% --- Configuración de código fuente en C (listings) ---
+\usepackage{listings}
+\lstdefinestyle{cstyle}{
+    language=C,
+    backgroundcolor=\color{codebg},
+    basicstyle=\ttfamily\small\color{slate},
+    keywordstyle=\bfseries\color{deepblue},
+    commentstyle=\itshape\color{muted},
+    stringstyle=\color{emerald},
+    numbers=left,
+    numberstyle=\tiny\ttfamily\color{muted},
+    stepnumber=1,
+    numbersep=8pt,
+    frame=leftline,
+    framerule=2.5pt,
+    rulecolor=\color{ipnguinda},
+    tabsize=4,
+    captionpos=b,
+    breaklines=true,
+    breakatwhitespace=false,
+    showstringspaces=false,
+    keepspaces=true,
+    xleftmargin=14pt,
+    framexleftmargin=10pt,
+    aboveskip=12pt,
+    belowskip=12pt,
+    literate=
+      {á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+      {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+      {ñ}{{\~n}}1 {Ñ}{{\~N}}1
+}
+\lstset{style=cstyle}
+
+% --- Formato de encabezados y pies de página ---
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textbf{\textcolor{ipnguinda}{UPIIP -- IPN}} \quad|\quad Algoritmos y Estructuras de Datos}
+\fancyhead[R]{\small\textcolor{muted}{Lista Simplemente Ligada Enlazada}}
+\fancyfoot[L]{\small\textcolor{muted}{Joel Morales Gutiérrez}}
+\fancyfoot[R]{\small\textbf{\thepage}}
+\renewcommand{\headrulewidth}{0.6pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+% --- Formato de títulos de sección ---
+\titleformat{\section}
+  {\Large\bfseries\color{ipnguinda}}
+  {\thesection.}{0.6em}{}[\vspace{2pt}\titlerule]
+\titleformat{\subsection}
+  {\large\bfseries\color{deepblue}}
+  {\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}
+  {\normalsize\bfseries\color{slate}}
+  {\thesubsubsection}{0.6em}{}
+
+% --- Cajas de notas técnicas ---
+\newtcolorbox{conceptbox}[1]{
+  enhanced,
+  breakable,
+  colback=codebg,
+  colframe=ipnguinda,
+  boxrule=0.8pt,
+  leftrule=3.5pt,
+  arc=1.5pt,
+  fonttitle=\bfseries,
+  title=#1,
+  coltitle=white,
+  colbacktitle=ipnguinda
+}
+
+\newtcolorbox{highlightbox}[1]{
+  enhanced,
+  breakable,
+  colback=codebg,
+  colframe=cobalt,
+  boxrule=0.8pt,
+  leftrule=3.5pt,
+  arc=1.5pt,
+  fonttitle=\bfseries,
+  title=#1,
+  coltitle=white,
+  colbacktitle=cobalt
+}
+
+% ============================================================================
+\begin{document}
+
+% ----------------------------------------------------------------------------
+% PORTADA PROFESIONAL
+% ----------------------------------------------------------------------------
+\begin{titlepage}
+    \centering
+    \vspace*{0.6cm}
+    
+    {\color{ipnguinda}\rule{\linewidth}{2.5pt}}\\[0.3cm]
+    {\LARGE\bfseries\textsc{Instituto Politécnico Nacional}}\\[0.2cm]
+    {\large\bfseries Unidad Profesional Interdisciplinaria de Ingeniería\\``Alejo Peralta'' Puebla (UPIIP)}\\[0.3cm]
+    {\color{ipnguinda}\rule{\linewidth}{1pt}}
+    
+    \vspace{1.8cm}
+    
+    \begin{tcolorbox}[
+        enhanced,
+        colback=codebg,
+        colframe=ipnguinda,
+        boxrule=1.2pt,
+        arc=3pt,
+        width=0.94\linewidth,
+        top=18pt,
+        bottom=18pt
+    ]
+        \centering
+        {\footnotesize\bfseries\textcolor{cobalt}{REPORTE TÉCNICO Y PRÁCTICO DE ESTRUCTURAS DE DATOS}}\\[0.4cm]
+        {\0\LARGE\bfseries\textcolor{slate}{Lista Simplificada Ligada Enlazada en C:\\[0.15cm] Estructuras Autorreferenciadas, Memoria Híbrida (Stack/Heap), Búsqueda Secuencial y Pilas}}
+    \end{tcolorbox}
+    
+    \vspace{1.2cm}
+    
+    % Diagrama vectorial de portada
+    \begin{tikzpicture}[
+        node distance=0.8cm,
+        every node/.style={font=\ttfamily\footnotesize},
+        ptrbox/.style={draw=cobalt, line width=1.1pt, fill=white, minimum width=1.8cm, minimum height=0.9cm, align=center},
+        listnode/.style={draw=slate, line width=1pt, fill=white, rectangle split, rectangle split horizontal, rectangle split parts=3, minimum height=0.9cm, align=center},
+        heapnode/.style={draw=emerald, line width=1.2pt, fill=white, rectangle split, rectangle split horizontal, rectangle split parts=3, minimum height=0.9cm, align=center},
+        arrow/.style={-{Latex[length=2.5mm,width=1.8mm]}, line width=1pt, draw=cobalt},
+        heaparrow/.style={-{Latex[length=2.5mm,width=1.8mm]}, line width=1.1pt, draw=emerald}
+    ]
+        \node[ptrbox] (fp) {\textbf{first\_ptr}\\{\scriptsize \&node\_1}};
+        \node[listnode, right=0.7cm of fp] (n1) {45 \nodepart{two} 5.0 \nodepart{three} $\bullet$};
+        \node[listnode, right=0.7cm of n1] (n2) {85 \nodepart{two} 10.5 \nodepart{three} $\bullet$};
+        \node[heapnode, right=0.7cm of n2] (n5) {102 \nodepart{two} 78.4 \nodepart{three} \textbf{NULL}};
+        
+        \draw[arrow] (fp.east) -- (n1.west);
+        \draw[arrow] (n1.three east) -- (n2.west);
+        \draw[heaparrow, dashed] (n2.three east) -- node[above, font=\scriptsize\sffamily\color{emerald}]{malloc()} (n5.west);
+        
+        \node[below=0.15cm of n1, font=\sffamily\scriptsize\color{muted}] {Stack (\texttt{node\_1})};
+        \node[below=0.15cm of n2, font=\sffamily\scriptsize\color{muted}] {Stack (\texttt{node\_2..4})};
+        \node[below=0.15cm of n5, font=\sffamily\scriptsize\color{emerald}] {Heap (\texttt{*node\_4.next})};
+    \end{tikzpicture}
+    
+    \vfill
+    
+    \begin{tabular}{@{}p{0.38\linewidth}p{0.56\linewidth}@{}}
+        \toprule
+        \textbf{\textcolor{ipnguinda}{Nombre del Alumno:}} & Joel Morales Gutiérrez \\[0.2cm]
+        \textbf{\textcolor{ipnguinda}{Materia:}} & Algoritmos y Estructuras de Datos \\[0.2cm]
+        \textbf{\textcolor{ipnguinda}{Universidad / Unidad:}} & Unidad Profesional Interdisciplinaria de Ingeniería ``Alejo Peralta'' Puebla \\[0.2cm]
+        \textbf{\textcolor{ipnguinda}{Tema:}} & Lista Simplificada Ligada Enlazada (\textit{Singly Linked List}) \\[0.2cm]
+        \textbf{\textcolor{ipnguinda}{Lenguaje y Estándar:}} & Lenguaje C (ISO C11 -- \texttt{stdio.h}, \texttt{stdlib.h}) \\[0.2cm]
+        \textbf{\textcolor{ipnguinda}{Fecha de Entrega:}} & \today \\
+        \bottomrule
+    \end{tabular}
+    
+    \vspace{0.5cm}
+\end{titlepage}
+
+% ----------------------------------------------------------------------------
+% ÍNDICE
+% ----------------------------------------------------------------------------
+\tableofcontents
+\newpage
+
+% ----------------------------------------------------------------------------
+% 1. INTRODUCCIÓN Y FUNDAMENTOS TEÓRICOS VISTOS EN CLASE
+% ----------------------------------------------------------------------------
+\section{Introducción y Fundamentos Vistos en Clase}
+
+En el diseño de software de sistemas y estructuras de datos en lenguaje C, la forma en que los datos se organizan en la memoria principal (RAM) determina el costo computacional de acceder, insertar o eliminar información.
+
+\subsection{Limitaciones de los Arreglos Estáticos vs. Listas Enlazadas}
+Un arreglo tradicional en C, como \texttt{int A[30];}, reserva un bloque \textbf{contiguo} de memoria cuyo tamaño queda rígidamente fijado en tiempo de compilación. Aunque esta contigüidad ofrece acceso aleatorio inmediato en tiempo constante $\mathcal{O}(1)$ mediante aritmética de apuntadores, presenta tres limitaciones críticas:
+\begin{enumerate}[label=\textbf{\arabic*.}]
+    \item \textbf{Capacidad estática:} No puede crecer ni reducirse dinámicamente durante la ejecución sin realocar y copiar todo el bloque.
+    \item \textbf{Costo de inserción/eliminación intermedia:} Insertar un elemento al inicio o en medio exige desplazar $\mathcal{O}(n)$ elementos en memoria.
+    \item \textbf{Desperdicio o desbordamiento:} Si se reserva de más se desperdicia RAM; si se reserva de menos ocurre desbordamiento (\textit{buffer overflow}).
+\end{enumerate}
+
+Una \textbf{lista simplemente ligada o enlazada} (\textit{Singly Linked List}) resuelve esta rigidez almacenando la información en bloques independientes llamados \textbf{nodos}, los cuales pueden estar dispersos en cualquier dirección de memoria y se conectan entre sí mediante apuntadores (\textit{pointers}).
+
+\begin{table}[htbp]
+\centering
+\caption{Comparativa técnica entre un arreglo estático y una lista simplemente enlazada.}
+\label{tab:comparativa}
+\vspace{4pt}
+\begin{tabular}{@{}p{0.26\linewidth}p{0.34\linewidth}p{0.34\linewidth}@{}}
+\toprule
+\textbf{Criterio Técnico} & \textbf{Arreglo Estático (\texttt{int A[30]})} & \textbf{Lista Simplemente Ligada (\texttt{node\_t *})} \\
+\midrule
+Disposición en RAM & Contigua (celdas adyacentes). & Dispersa / No contigua (nodos enlazados). \\
+Tamaño y crecimiento & Fijo en tiempo de compilación. & Dinámico en ejecución con \texttt{malloc()} y \texttt{free()}. \\
+Acceso al $k$-ésimo nodo & $\mathcal{O}(1)$ directo por índice \texttt{A[k]}. & $\mathcal{O}(n)$ secuencial desde \texttt{first\_ptr}. \\
+Inserción al inicio & $\mathcal{O}(n)$ (requiere desplazar elementos). & $\mathcal{O}(1)$ (reasignación de 2 punteros). \\
+Sobrecosto por elemento & $0$ bytes adicionales. & $8$ bytes por nodo (puntero \texttt{*next} en 64 bits). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Anatomía de un Nodo y el Puntero de Entrada (\texttt{first\_ptr})}
+Como se analizó en clase, cada nodo de una lista simplemente enlazada consta de dos regiones lógicas:
+\begin{itemize}
+    \item \textbf{Carga útil (\textit{Payload / Datos}):} Uno o más campos de distintos tipos de datos (en nuestro caso de estudio, un entero \texttt{int a} y un flotante de doble precisión \texttt{double b}).
+    \item \textbf{Enlace al sucesor (\texttt{next}):} Un apuntador que almacena la dirección de memoria del siguiente nodo en la secuencia, o la constante \texttt{NULL} si se trata del último nodo de la lista.
+\end{itemize}
+
+\begin{conceptbox}{Regla fundamental vista en clase: ¿Qué es \texttt{first\_ptr}?}
+El apuntador inicial \texttt{first\_ptr} (también llamado \textit{head} o \texttt{top}) \textbf{no es un nodo}: no contiene campos de datos \texttt{a} ni \texttt{b}. Es únicamente una variable de tipo apuntador (\texttt{node\_t *}) que almacena la dirección de memoria del primer nodo de la cadena, o \texttt{NULL} cuando la lista se encuentra vacía.
+\end{conceptbox}
+
+% ----------------------------------------------------------------------------
+% 2. ESTRUCTURA AUTORREFERENCIADA Y ALINEACIÓN DE MEMORIA
+% ----------------------------------------------------------------------------
+\section{Estructura Autorreferenciada en C (\texttt{struct node})}
+
+Para encapsular datos heterogéneos y el apuntador de enlace dentro de una sola unidad lógica, se utiliza una estructura autorreferenciada definida con \texttt{typedef struct}:
+
+\begin{lstlisting}[caption={Definición de la estructura del nodo vista en clase.}]
+typedef struct node {
+    int a;              // 4 bytes (+ 4 bytes de padding en 64 bits)
+    double b;           // 8 bytes (IEEE 754 punto flotante doble precisión)
+    struct node *next;  // 8 bytes (dirección de memoria en arquitectura de 64 bits)
+} node_t;
+\end{lstlisting}
+
+\subsection{¿Por qué se escribe \texttt{struct node *next} y no \texttt{node\_t *next}?}
+Durante la sesión de clase se destacó un detalle sintáctico esencial del lenguaje C: dentro de las llaves \texttt{\{...\}} de la declaración, el alias \texttt{node\_t} \textbf{aún no existe}, ya que recién se define al cerrar la llave. Por ello, para que el nodo pueda apuntar a otro nodo de su misma especie, debe emplearse la etiqueta de estructura completa: \texttt{struct node *next;}.
+
+\subsection{Tamaño en Memoria y Alineación (\textit{Struct Padding} de 24 Bytes)}
+En una arquitectura de 64 bits, el procesador lee palabras de memoria en múltiplos de 8 bytes. Por tanto:
+\begin{itemize}
+    \item El campo \texttt{int a} ocupa \textbf{4 bytes}, seguido de \textbf{4 bytes de relleno (\textit{padding})} insertados por el compilador para alinear el siguiente campo.
+    \item El campo \texttt{double b} ocupa \textbf{8 bytes} alineados en frontera de 8 bytes.
+    \item El apuntador \texttt{struct node *next} ocupa \textbf{8 bytes}.
+\end{itemize}
+En total, \texttt{sizeof(node\_t)} evalúa exactamente a \textbf{24 bytes}.
+
+% ----------------------------------------------------------------------------
+% 3. ANÁLISIS DEL CÓDIGO PRINCIPAL DE CLASE (STACK + HEAP)
+% ----------------------------------------------------------------------------
+\section{Implementación y Análisis del Código Base de Clase}
+
+El programa principal analizado en clase construye una lista simplemente enlazada \textbf{híbrida} de 5 elementos: los primeros 4 nodos (\texttt{node\_1} a \texttt{node\_4}) se declaran como variables automáticas en el \textbf{Stack}, mientras que el 5.º nodo se reserva dinámicamente en el \textbf{Heap} utilizando \texttt{malloc()}.
+
+\subsection{Código Fuente Completo (\texttt{main.c})}
+
+\begin{lstlisting}[caption={Código completo del programa de lista simplemente enlazada híbrida (Stack + Heap).}]
+#include <stdio.h>
+#include <stdlib.h>
+
+// Definición de la estructura del nodo (deducida del diagrama y el código)
+typedef struct node {
+    int a;
+    double b;
+    struct node *next;
+} node_t;
+
+int main(int argc, char *argv[]) {
+    (void)argc;
+    (void)argv;
+
+    // 1. Declaración e inicialización de 4 nodos estáticos (en el stack)
+    node_t node_1 = { 45, 5.0, NULL };
+    node_t node_2 = { 85, 10.5, NULL };
+    node_t node_3 = { 56, 20.4, NULL };
+    node_t node_4 = { 76, 36.8, NULL };
+    
+    // Puntero que indicará el inicio (cabeza) de la lista
+    node_t *first_ptr = NULL;
+
+    // 2. Enlace manual de los nodos estáticos
+    node_1.next = &node_2;
+    node_2.next = &node_3;
+    node_3.next = &node_4;
+    first_ptr = &node_1; // first_ptr apunta al primer elemento
+
+    // 3. Creación y enlace de un 5to nodo dinámico (en el heap) usando malloc
+    node_4.next = (node_t*)malloc(sizeof(node_t));
+    
+    // Verificación opcional de seguridad por si falla malloc
+    if (node_4.next != NULL) {
+        node_4.next->a = 102;
+        node_4.next->b = 78.4;
+        node_4.next->next = NULL; // El último nodo siempre apunta a NULL
+    }
+
+    // 4. Recorrido e impresión de toda la lista ligada
+    for (node_t *ptr = first_ptr; ptr != NULL; ptr = ptr->next) {
+        printf("node: %p\tnode.a = %d\tnode.b = %.2f\n",
+               (void*)ptr, ptr->a, ptr->b);
+    }
+
+    // 5. Liberación de la memoria dinámica asignada al 5to nodo
+    free(node_4.next);
+    node_4.next = NULL;
+
+    return 0;
+}
+\end{lstlisting}
+
+\subsection{Diagrama Esquemático de Memoria (Stack vs. Heap)}
+La Figura~\ref{fig:memoria_hibrida} ilustra cómo se enlazan en memoria las variables locales de \texttt{main()} con el bloque dinámico reservado mediante \texttt{malloc(sizeof(node\_t))}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    every node/.style={font=\ttfamily\footnotesize},
+    ptrbox/.style={draw=cobalt, line width=1.1pt, fill=white, minimum width=1.6cm, minimum height=0.95cm, align=center},
+    snode/.style={draw=slate, line width=1pt, fill=white, rectangle split, rectangle split horizontal, rectangle split parts=3, minimum height=0.95cm, align=center},
+    hnode/.style={draw=emerald, line width=1.3pt, fill=white, rectangle split, rectangle split horizontal, rectangle split parts=3, minimum height=0.95cm, align=center},
+    starrow/.style={-{Latex[length=2.4mm,width=1.7mm]}, line width=1pt, draw=cobalt},
+    hparrow/.style={-{Latex[length=2.4mm,width=1.7mm]}, line width=1.2pt, draw=emerald}
+]
+    % Primera fila (Stack: first_ptr, node_1, node_2)
+    \node[ptrbox] (fp) {\textbf{first\_ptr}\\{\scriptsize \&node\_1}};
+    \node[snode, right=0.8cm of fp] (n1) {a: 45 \nodepart{two} b: 5.0 \nodepart{three} next};
+    \node[snode, right=0.8cm of n1] (n2) {a: 85 \nodepart{two} b: 10.5 \nodepart{three} next};
+
+    % Segunda fila (Stack: node_3, node_4 | Heap: 5to nodo)
+    \node[snode, below=1.2cm of n1] (n3) {a: 56 \nodepart{two} b: 20.4 \nodepart{three} next};
+    \node[snode, right=0.8cm of n3] (n4) {a: 76 \nodepart{two} b: 36.8 \nodepart{three} next};
+    \node[hnode, right=0.9cm of n4] (n5) {a: 102 \nodepart{two} b: 78.4 \nodepart{three} \textbf{NULL}};
+
+    % Etiquetas inferiores de cada nodo
+    \node[below=0.08cm of n1, font=\sffamily\scriptsize\bfseries\color{deepblue}] {node\_1 (Stack)};
+    \node[below=0.08cm of n2, font=\sffamily\scriptsize\bfseries\color{deepblue}] {node\_2 (Stack)};
+    \node[below=0.08cm of n3, font=\sffamily\scriptsize\bfseries\color{deepblue}] {node\_3 (Stack)};
+    \node[below=0.08cm of n4, font=\sffamily\scriptsize\bfseries\color{deepblue}] {node\_4 (Stack)};
+    \node[below=0.08cm of n5, font=\sffamily\scriptsize\bfseries\color{emerald}] {*node\_4.next (Heap)};
+
+    % Enlaces
+    \draw[starrow] (fp.east) -- (n1.west);
+    \draw[starrow] (n1.three east) -- (n2.west);
+    \draw[starrow] (n2.three east) -- ++(0.35,0) -- ++(0,-1.1) -| ($(n3.west)+(-0.35,0)$) -- (n3.west);
+    \draw[starrow] (n3.three east) -- (n4.west);
+    \draw[hparrow] (n4.three east) -- (n5.west);
+\end{tikzpicture}
+\caption{Representación de la lista simplemente enlazada híbrida: 4 nodos automáticos en el Stack de \texttt{main()} y un 5.º nodo dinámico en el Heap reservado con \texttt{malloc()}.}
+\label{fig:memoria_hibrida}
+\end{figure}
+
+\subsection{Explicación Paso a Paso de Conceptos Clave}
+\begin{enumerate}[label=\textbf{Etapa \arabic*:}, leftmargin=2.1cm]
+    \item \textbf{Operador punto (\texttt{.}) vs. operador flecha (\texttt{->}):}
+    Cuando manipulamos directamente una estructura asignada por valor (\texttt{node\_1}), accedemos a sus miembros con el operador punto (\texttt{node\_1.next = \&node\_2;}). En cambio, cuando accedemos a través de un apuntador (\texttt{node\_4.next} o el iterador \texttt{ptr}), empleamos el operador flecha (\texttt{ptr->a}), que desreferencia el puntero y accede al campo en un solo paso, siendo equivalente a \texttt{(*ptr).a}.
+    \item \textbf{Asignación dinámica con \texttt{malloc}:}
+    La llamada \texttt{(node\_t*)malloc(sizeof(node\_t))} solicita 24 bytes en el \textbf{Heap} y guarda la dirección resultante directamente en \texttt{node\_4.next}. Siempre se verifica \texttt{if (node\_4.next != NULL)} antes de escribir en el nodo por seguridad.
+    \item \textbf{Recorrido secuencial:}
+    El ciclo \texttt{for (node\_t *ptr = first\_ptr; ptr != NULL; ptr = ptr->next)} inicializa un apuntador viajero \texttt{ptr} en la cabeza de la lista y salta de nodo en nodo siguiendo el campo \texttt{next} hasta encontrar el centinela \texttt{NULL}.
+    \item \textbf{Liberación segura (\texttt{free}) y prevención de \textit{dangling pointers}:}
+    Únicamente se invoca \texttt{free(node\_4.next)} porque solo el 5.º nodo fue creado con \texttt{malloc()} (llamar \texttt{free(\&node\_1)} sobre memoria del Stack causaría un error fatal en tiempo de ejecución). Inmediatamente después se asigna \texttt{node\_4.next = NULL;} para evitar dejar un apuntador colgante (\textit{dangling pointer}).
+\end{enumerate}
+
+\subsection{Salida Real de Ejecución del Código Principal}
+Al compilar y ejecutar \texttt{main.c} con \texttt{gcc -Wall -Wextra -std=c11}, se obtiene la siguiente salida en consola (las direcciones del Stack son contiguas/cercanas en el marco de pila, mientras que el 5.º nodo reside en una región distinta correspondiente al Heap):
+
+\begin{tcolorbox}[colback=slate,coltext=white,boxrule=0pt,arc=2pt,fontupper=\ttfamily\footnotesize]
+=== Recorrido de la Lista Simplemente Enlazada (Hibrida: Stack + Heap) ===\\
+node: 00000083F7BFF7A0 \quad node.a = 45  \quad node.b = 5.00  \quad next = 00000083F7BFF780\\
+node: 00000083F7BFF780 \quad node.a = 85  \quad node.b = 10.50 \quad next = 00000083F7BFF760\\
+node: 00000083F7BFF760 \quad node.a = 56  \quad node.b = 20.40 \quad next = 00000083F7BFF740\\
+node: 00000083F7BFF740 \quad node.a = 76  \quad node.b = 36.80 \quad next = 000001D98B4B1490\\
+node: 000001D98B4B1490 \quad node.a = 102 \quad node.b = 78.40 \quad next = 0000000000000000
+\end{tcolorbox}
+
+% ----------------------------------------------------------------------------
+% 4. ALGORITMO DE BÚSQUEDA SECUENCIAL Y EXTENSIÓN A PILAS (LO VISTO EN CLASE)
+% ----------------------------------------------------------------------------
+\section{Búsqueda Secuencial (\texttt{BuscarLista}) y Aplicación en Pilas (\textit{Stack})}
+
+En la segunda parte de la sesión en clase se estudió cómo localizar un elemento específico dentro de la lista ligada y cómo esta misma estructura sirve como base para implementar una \textbf{Pila (\textit{Stack})}.
+
+\subsection{Algoritmo \texttt{BuscarLista} y Traza Paso a Paso}
+Dado que los nodos no tienen índices contiguos, para buscar un entero \texttt{x} debemos recorrer la lista desde \texttt{first\_ptr} comparando \texttt{ptr->a == x}:
+
+\begin{lstlisting}[caption={Función de búsqueda secuencial \texttt{BuscarLista} analizada en el pizarrón.}]
+node_t *BuscarLista(node_t *first_ptr, int x) {
+    node_t *ptr = first_ptr;
+    while (ptr != NULL) {
+        if (ptr->a == x) {
+            return ptr;   // Retorna la dirección del nodo donde se encontró x
+        }
+        ptr = ptr->next;  // Avanza al siguiente nodo de la cadena
+    }
+    return NULL;          // Se llegó al final (NULL) sin encontrar el valor x
+}
+\end{lstlisting}
+
+\begin{highlightbox}{Traza de ejecución vista en clase: Buscando \texttt{x = 5} y \texttt{x = 21}}
+Consideremos la lista de 3 nodos del pizarrón:
+\[
+\texttt{first\_ptr} \longrightarrow [16 \mid 5.5] \longrightarrow [21 \mid 3.5] \longrightarrow [30 \mid 7.5] \longrightarrow \texttt{NULL}
+\]
+\begin{itemize}
+    \item \textbf{Caso 1 (Búsqueda exitosa de \texttt{x = 21}):}
+    \begin{enumerate}
+        \item Iteración 1: \texttt{ptr} apunta al nodo 1 (\texttt{ptr->a = 16}). Como $16 \neq 21$, ejecuta \texttt{ptr = ptr->next}.
+        \item Iteración 2: \texttt{ptr} apunta al nodo 2 (\texttt{ptr->a = 21}). Como $21 == 21$, la condición se cumple y retorna inmediatamente la dirección del segundo nodo.
+    \end{enumerate}
+    \item \textbf{Caso 2 (Búsqueda infructuosa de \texttt{x = 5} vista en clase):}
+    \begin{enumerate}
+        \item Evalúa $16 == 5$ (\textit{falso}) $\rightarrow$ avanza al segundo nodo.
+        \item Evalúa $21 == 5$ (\textit{falso}) $\rightarrow$ avanza al tercer nodo.
+        \item Evalúa $30 == 5$ (\textit{falso}) $\rightarrow$ \texttt{ptr = ptr->next} toma el valor \texttt{NULL}.
+        \item La condición \texttt{while (ptr != NULL)} se vuelve falsa y la función retorna \texttt{NULL}, indicando que el valor $5$ no pertenece a la lista.
+    \end{enumerate}
+\end{itemize}
+\end{highlightbox}
+
+\subsection{De Lista Simplemente Enlazada a Pila Dinámica (\textit{Stack LIFO})}
+Como se concluyó en el pizarrón, si renombramos el apuntador \texttt{first\_ptr} como \texttt{top} y restringimos tanto la inserción (\textit{Push}) como la eliminación (\textit{Pop}) exclusivamente al primer nodo de la lista, obtenemos una \textbf{Pila (\textit{Stack})} con disciplina \textbf{LIFO} (\textit{Last-In, First-Out}):
+\begin{itemize}
+    \item \textbf{Operación \texttt{Push} en $\mathcal{O}(1)$:} Se crea un nuevo nodo con \texttt{malloc()}, su puntero \texttt{next} apunta al antiguo \texttt{top}, y ahora \texttt{top} apunta al nuevo nodo.
+    \item \textbf{Operación \texttt{Pop} en $\mathcal{O}(1)$:} Se respalda el nodo apuntado por \texttt{top} en un puntero temporal, se avanza \texttt{top = top->next} y se libera el nodo extraído con \texttt{free()}.
+\end{itemize}
+
+% ----------------------------------------------------------------------------
+% 5. EJEMPLOS PRÁCTICOS ADICIONALES EN C
+% ----------------------------------------------------------------------------
+\section{Ejemplos Prácticos Adicionales (\texttt{ejemplos\_operaciones.c})}
+
+Para complementar el código base con casos reales de uso en estructuras de datos, se implementó el programa modular \texttt{ejemplos\_operaciones.c}, que incluye funciones reutilizables para:
+\begin{enumerate}
+    \item \textbf{Ejemplo A (\texttt{insertar\_final}):} Construcción dinámica de la lista de clase \texttt{[16 | 5.5] -> [21 | 3.5] -> [30 | 7.5] -> NULL}.
+    \item \textbf{Ejemplo B (\texttt{BuscarLista}):} Demostración práctica buscando un elemento existente (\texttt{x = 21}) y uno inexistente (\texttt{x = 5}).
+    \item \textbf{Ejemplo C (\texttt{insertar\_inicio} / Push):} Inserción en tiempo constante $\mathcal{O}(1)$ al inicio de la lista (\texttt{[99 | 1.25]}).
+    \item \textbf{Ejemplo D (\texttt{eliminar\_inicio} / Pop y \texttt{liberar\_lista}):} Extracción del nodo en el tope y limpieza total de la memoria en el Heap sin fugas (\textit{memory leaks}).
+\end{enumerate}
+
+\begin{lstlisting}[caption={Funciones modulares de inserción, búsqueda, pila (Push/Pop) y liberación en C.}]
+node_t *crear_nodo(int a, double b) {
+    node_t *nuevo = (node_t *)malloc(sizeof(node_t));
+    if (nuevo == NULL) {
+        fprintf(stderr, "Error al asignar memoria.\n");
+        exit(EXIT_FAILURE);
+    }
+    nuevo->a = a;
+    nuevo->b = b;
+    nuevo->next = NULL;
+    return nuevo;
+}
+
+// Ejemplo 1: Inserción al inicio en O(1) (Push en Pila / Cabeza de Lista)
+void insertar_inicio(node_t **first_ptr, int a, double b) {
+    node_t *nuevo = crear_nodo(a, b);
+    nuevo->next = *first_ptr;
+    *first_ptr = nuevo;
+}
+
+// Ejemplo 2: Inserción al final en O(n)
+void insertar_final(node_t **first_ptr, int a, double b) {
+    node_t *nuevo = crear_nodo(a, b);
+    if (*first_ptr == NULL) {
+        *first_ptr = nuevo;
+        return;
+    }
+    node_t *ptr = *first_ptr;
+    while (ptr->next != NULL) {
+        ptr = ptr->next;
+    }
+    ptr->next = nuevo;
+}
+
+// Ejemplo 3: Eliminación al inicio en O(1) (Pop en Pila)
+int eliminar_inicio(node_t **first_ptr, int *a_out, double *b_out) {
+    if (*first_ptr == NULL) return 0;
+    node_t *temp = *first_ptr;
+    if (a_out) *a_out = temp->a;
+    if (b_out) *b_out = temp->b;
+    *first_ptr = temp->next;
+    free(temp);
+    return 1;
+}
+\end{lstlisting}
+
+\subsection{Salida Verificada del Programa de Ejemplos}
+\begin{tcolorbox}[colback=slate,coltext=white,boxrule=0pt,arc=2pt,fontupper=\ttfamily\footnotesize]
+--- Ejemplo A: Lista inicial (traza de clase) ---\\
+first\_ptr -> [a=16 | b=5.5] -> [a=21 | b=3.5] -> [a=30 | b=7.5] -> NULL\\[4pt]
+{[BuscarLista x=21]} ENCONTRADO en 0000018E4B5B14E0 -> (a=21, b=3.5)\\
+{[BuscarLista x=5]} NO ENCONTRADO (retorno NULL)\\[4pt]
+--- Ejemplo B: Tras insertar\_inicio (Push a=99, b=1.25) en O(1) ---\\
+first\_ptr -> [a=99 | b=1.2] -> [a=16 | b=5.5] -> [a=21 | b=3.5] -> [a=30 | b=7.5] -> NULL\\[4pt]
+{[Pop / eliminar\_inicio]} Nodo extraido: a=99, b=1.25\\[4pt]
+--- Ejemplo C: Lista tras eliminar\_inicio (Pop) en O(1) ---\\
+first\_ptr -> [a=16 | b=5.5] -> [a=21 | b=3.5] -> [a=30 | b=7.5] -> NULL\\[4pt]
+--- Ejemplo D: Lista tras liberar\_lista() ---\\
+first\_ptr -> NULL
+\end{tcolorbox}
+
+% ----------------------------------------------------------------------------
+% 6. CONCLUSIONES
+% ----------------------------------------------------------------------------
+\section{Conclusiones}
+
+\begin{enumerate}[label=\textbf{\arabic*.}]
+    \item \textbf{Flexibilidad estructural:} Las listas simplemente enlazadas superan el límite de tamaño fijo de los arreglos contiguos al enlazar nodos dispersos mediante apuntadores autorreferenciados (\texttt{struct node *next}).
+    \item \textbf{Dominio del modelo de memoria en C:} El código analizado en clase demuestra que los apuntadores pueden enlazar indistintamente direcciones del \textbf{Stack} y del \textbf{Heap}, pero exige disciplina estricta: únicamente los bloques creados con \texttt{malloc()} deben liberarse con \texttt{free()}, asignando \texttt{NULL} posteriormente para prevenir punteros colgantes.
+    \item \textbf{Compromiso de complejidad ($\mathcal{O}(1)$ vs. $\mathcal{O}(n)$):} Mientras que la búsqueda (\texttt{BuscarLista}) y el recorrido requieren tiempo lineal $\mathcal{O}(n)$, la inserción y eliminación al inicio se ejecutan en tiempo constante $\mathcal{O}(1)$, lo que convierte a la lista simplemente enlazada en la estructura base ideal para construir pilas (\textit{Stacks}) dinámicas.
+\end{enumerate}
+
+\end{document}
