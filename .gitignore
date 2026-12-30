@@ -1,10 +1,14 @@
-# Binarios compilados
+# Directorio de compilacion y binarios de C
+build/
 *.exe
 *.out
 *.o
 *.obj
 main_lista
 ejemplos_lista
+test_list
+test_list_asan
+bench_list_vs_array
 
 # Archivos auxiliares de LaTeX
 *.aux
@@ -18,3 +22,11 @@ ejemplos_lista
 *.synctex.gz
 *.bbl
 *.blg
+
+# Entornos virtuales y caches de Python
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/

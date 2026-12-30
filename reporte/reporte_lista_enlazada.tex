@@ -84,7 +84,7 @@
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\small\textbf{\textcolor{ipnguinda}{UPIIP -- IPN}} \quad|\quad Algoritmos y Estructuras de Datos}
-\fancyhead[R]{\small\textcolor{muted}{Lista Simplemente Ligada Enlazada}}
+\fancyhead[R]{\small\textcolor{muted}{Lista Simplemente Enlazada}}
 \fancyfoot[L]{\small\textcolor{muted}{Joel Morales Gutiérrez}}
 \fancyfoot[R]{\small\textbf{\thepage}}
 \renewcommand{\headrulewidth}{0.6pt}
@@ -159,7 +159,7 @@
     ]
         \centering
         {\footnotesize\bfseries\textcolor{cobalt}{REPORTE TÉCNICO Y PRÁCTICO DE ESTRUCTURAS DE DATOS}}\\[0.4cm]
-        {\0\LARGE\bfseries\textcolor{slate}{Lista Simplificada Ligada Enlazada en C:\\[0.15cm] Estructuras Autorreferenciadas, Memoria Híbrida (Stack/Heap), Búsqueda Secuencial y Pilas}}
+        {\LARGE\bfseries\textcolor{slate}{Lista Simplemente Enlazada en C:\\[0.15cm] Estructuras Autorreferenciadas, Memoria Híbrida (Stack/Heap), Búsqueda Secuencial y Pilas}}
     \end{tcolorbox}
     
     \vspace{1.2cm}
@@ -195,7 +195,7 @@
         \textbf{\textcolor{ipnguinda}{Nombre del Alumno:}} & Joel Morales Gutiérrez \\[0.2cm]
         \textbf{\textcolor{ipnguinda}{Materia:}} & Algoritmos y Estructuras de Datos \\[0.2cm]
         \textbf{\textcolor{ipnguinda}{Universidad / Unidad:}} & Unidad Profesional Interdisciplinaria de Ingeniería ``Alejo Peralta'' Puebla \\[0.2cm]
-        \textbf{\textcolor{ipnguinda}{Tema:}} & Lista Simplificada Ligada Enlazada (\textit{Singly Linked List}) \\[0.2cm]
+        \textbf{\textcolor{ipnguinda}{Tema:}} & Lista Simplemente Enlazada (\textit{Singly Linked List}) \\[0.2cm]
         \textbf{\textcolor{ipnguinda}{Lenguaje y Estándar:}} & Lenguaje C (ISO C11 -- \texttt{stdio.h}, \texttt{stdlib.h}) \\[0.2cm]
         \textbf{\textcolor{ipnguinda}{Fecha de Entrega:}} & \today \\
         \bottomrule
@@ -293,56 +293,53 @@ El programa principal analizado en clase construye una lista simplemente enlazad
 \subsection{Código Fuente Completo (\texttt{main.c})}
 
 \begin{lstlisting}[caption={Código completo del programa de lista simplemente enlazada híbrida (Stack + Heap).}]
+#include "linked_list.h"
+
 #include <stdio.h>
 #include <stdlib.h>
-
-// Definición de la estructura del nodo (deducida del diagrama y el código)
-typedef struct node {
-    int a;
-    double b;
-    struct node *next;
-} node_t;
 
 int main(int argc, char *argv[]) {
     (void)argc;
     (void)argv;
 
-    // 1. Declaración e inicialización de 4 nodos estáticos (en el stack)
+    // 1. Declaracion e inicializacion de 4 nodos estaticos (en el Stack)
     node_t node_1 = { 45, 5.0, NULL };
     node_t node_2 = { 85, 10.5, NULL };
     node_t node_3 = { 56, 20.4, NULL };
     node_t node_4 = { 76, 36.8, NULL };
-    
-    // Puntero que indicará el inicio (cabeza) de la lista
+
+    // Puntero que indicara el inicio (cabeza) de la lista
     node_t *first_ptr = NULL;
 
-    // 2. Enlace manual de los nodos estáticos
+    // 2. Enlace manual de los nodos estaticos
     node_1.next = &node_2;
     node_2.next = &node_3;
     node_3.next = &node_4;
-    first_ptr = &node_1; // first_ptr apunta al primer elemento
+    first_ptr = &node_1;
 
-    // 3. Creación y enlace de un 5to nodo dinámico (en el heap) usando malloc
-    node_4.next = (node_t*)malloc(sizeof(node_t));
-    
-    // Verificación opcional de seguridad por si falla malloc
-    if (node_4.next != NULL) {
-        node_4.next->a = 102;
-        node_4.next->b = 78.4;
-        node_4.next->next = NULL; // El último nodo siempre apunta a NULL
+    // 3. Creacion y enlace de un 5to nodo dinamico (en el Heap) usando malloc
+    node_4.next = malloc(sizeof(node_t));
+    if (node_4.next == NULL) {
+        fprintf(stderr, "Error: No se pudo asignar memoria para el 5to nodo.\n");
+        return EXIT_FAILURE;
     }
 
-    // 4. Recorrido e impresión de toda la lista ligada
+    node_4.next->a = 102;
+    node_4.next->b = 78.4;
+    node_4.next->next = NULL;
+
+    // 4. Recorrido e impresion de toda la lista enlazada
+    printf("=== Recorrido de la Lista Simplemente Enlazada (Hibrida: Stack + Heap) ===\n");
     for (node_t *ptr = first_ptr; ptr != NULL; ptr = ptr->next) {
-        printf("node: %p\tnode.a = %d\tnode.b = %.2f\n",
-               (void*)ptr, ptr->a, ptr->b);
+        printf("node: %p\tnode.a = %d\tnode.b = %.2f\tnext = %p\n",
+               (void *)ptr, ptr->a, ptr->b, (void *)ptr->next);
     }
 
-    // 5. Liberación de la memoria dinámica asignada al 5to nodo
+    // 5. Liberacion de la memoria dinamica asignada al 5to nodo
     free(node_4.next);
     node_4.next = NULL;
 
-    return 0;
+    return EXIT_SUCCESS;
 }
 \end{lstlisting}
 
@@ -392,7 +389,7 @@ La Figura~\ref{fig:memoria_hibrida} ilustra cómo se enlazan en memoria las vari
     \item \textbf{Operador punto (\texttt{.}) vs. operador flecha (\texttt{->}):}
     Cuando manipulamos directamente una estructura asignada por valor (\texttt{node\_1}), accedemos a sus miembros con el operador punto (\texttt{node\_1.next = \&node\_2;}). En cambio, cuando accedemos a través de un apuntador (\texttt{node\_4.next} o el iterador \texttt{ptr}), empleamos el operador flecha (\texttt{ptr->a}), que desreferencia el puntero y accede al campo en un solo paso, siendo equivalente a \texttt{(*ptr).a}.
     \item \textbf{Asignación dinámica con \texttt{malloc}:}
-    La llamada \texttt{(node\_t*)malloc(sizeof(node\_t))} solicita 24 bytes en el \textbf{Heap} y guarda la dirección resultante directamente en \texttt{node\_4.next}. Siempre se verifica \texttt{if (node\_4.next != NULL)} antes de escribir en el nodo por seguridad.
+    La llamada \texttt{malloc(sizeof(node\_t))} (sin \textit{cast} innecesario en ISO C) solicita 24 bytes en el \textbf{Heap} y guarda la dirección resultante directamente en \texttt{node\_4.next}. Siempre se verifica \texttt{if (node\_4.next == NULL)} y se retorna \texttt{EXIT\_FAILURE} en caso de fallo de memoria.
     \item \textbf{Recorrido secuencial:}
     El ciclo \texttt{for (node\_t *ptr = first\_ptr; ptr != NULL; ptr = ptr->next)} inicializa un apuntador viajero \texttt{ptr} en la cabeza de la lista y salta de nodo en nodo siguiendo el campo \texttt{next} hasta encontrar el centinela \texttt{NULL}.
     \item \textbf{Liberación segura (\texttt{free}) y prevención de \textit{dangling pointers}:}
@@ -414,21 +411,19 @@ node: 000001D98B4B1490 \quad node.a = 102 \quad node.b = 78.40 \quad next = 0000
 % ----------------------------------------------------------------------------
 % 4. ALGORITMO DE BÚSQUEDA SECUENCIAL Y EXTENSIÓN A PILAS (LO VISTO EN CLASE)
 % ----------------------------------------------------------------------------
-\section{Búsqueda Secuencial (\texttt{BuscarLista}) y Aplicación en Pilas (\textit{Stack})}
+\section{Búsqueda Secuencial (\texttt{buscar\_lista}) y Aplicación en Pilas (\textit{Stack})}
 
 En la segunda parte de la sesión en clase se estudió cómo localizar un elemento específico dentro de la lista ligada y cómo esta misma estructura sirve como base para implementar una \textbf{Pila (\textit{Stack})}.
 
-\subsection{Algoritmo \texttt{BuscarLista} y Traza Paso a Paso}
+\subsection{Algoritmo \texttt{buscar\_lista} y Traza Paso a Paso}
 Dado que los nodos no tienen índices contiguos, para buscar un entero \texttt{x} debemos recorrer la lista desde \texttt{first\_ptr} comparando \texttt{ptr->a == x}:
 
-\begin{lstlisting}[caption={Función de búsqueda secuencial \texttt{BuscarLista} analizada en el pizarrón.}]
-node_t *BuscarLista(node_t *first_ptr, int x) {
-    node_t *ptr = first_ptr;
-    while (ptr != NULL) {
+\begin{lstlisting}[caption={Función de búsqueda secuencial \texttt{buscar\_lista} analizada en el pizarrón.}]
+node_t *buscar_lista(node_t *head, int x) {
+    for (node_t *ptr = head; ptr != NULL; ptr = ptr->next) {
         if (ptr->a == x) {
             return ptr;   // Retorna la dirección del nodo donde se encontró x
         }
-        ptr = ptr->next;  // Avanza al siguiente nodo de la cadena
     }
     return NULL;          // Se llegó al final (NULL) sin encontrar el valor x
 }
@@ -470,17 +465,16 @@ Como se concluyó en el pizarrón, si renombramos el apuntador \texttt{first\_pt
 Para complementar el código base con casos reales de uso en estructuras de datos, se implementó el programa modular \texttt{ejemplos\_operaciones.c}, que incluye funciones reutilizables para:
 \begin{enumerate}
     \item \textbf{Ejemplo A (\texttt{insertar\_final}):} Construcción dinámica de la lista de clase \texttt{[16 | 5.5] -> [21 | 3.5] -> [30 | 7.5] -> NULL}.
-    \item \textbf{Ejemplo B (\texttt{BuscarLista}):} Demostración práctica buscando un elemento existente (\texttt{x = 21}) y uno inexistente (\texttt{x = 5}).
+    \item \textbf{Ejemplo B (\texttt{buscar\_lista}):} Demostración práctica buscando un elemento existente (\texttt{x = 21}) y uno inexistente (\texttt{x = 5}).
     \item \textbf{Ejemplo C (\texttt{insertar\_inicio} / Push):} Inserción en tiempo constante $\mathcal{O}(1)$ al inicio de la lista (\texttt{[99 | 1.25]}).
     \item \textbf{Ejemplo D (\texttt{eliminar\_inicio} / Pop y \texttt{liberar\_lista}):} Extracción del nodo en el tope y limpieza total de la memoria en el Heap sin fugas (\textit{memory leaks}).
 \end{enumerate}
 
-\begin{lstlisting}[caption={Funciones modulares de inserción, búsqueda, pila (Push/Pop) y liberación en C.}]
+\begin{lstlisting}[caption={Funciones modulares en \texttt{src/linked\_list.c} (ISO C11, sin \textit{casts} a \texttt{malloc} y con retorno de estado \texttt{bool}).}]
 node_t *crear_nodo(int a, double b) {
-    node_t *nuevo = (node_t *)malloc(sizeof(node_t));
+    node_t *nuevo = malloc(sizeof(*nuevo));
     if (nuevo == NULL) {
-        fprintf(stderr, "Error al asignar memoria.\n");
-        exit(EXIT_FAILURE);
+        return NULL;
     }
     nuevo->a = a;
     nuevo->b = b;
@@ -488,51 +482,60 @@ node_t *crear_nodo(int a, double b) {
     return nuevo;
 }
 
-// Ejemplo 1: Inserción al inicio en O(1) (Push en Pila / Cabeza de Lista)
-void insertar_inicio(node_t **first_ptr, int a, double b) {
+bool insertar_inicio(node_t **head, int a, double b) {
+    if (head == NULL) return false;
     node_t *nuevo = crear_nodo(a, b);
-    nuevo->next = *first_ptr;
-    *first_ptr = nuevo;
+    if (nuevo == NULL) return false;
+    nuevo->next = *head;
+    *head = nuevo;
+    return true;
 }
 
-// Ejemplo 2: Inserción al final en O(n)
-void insertar_final(node_t **first_ptr, int a, double b) {
+bool insertar_final(node_t **head, int a, double b) {
+    if (head == NULL) return false;
     node_t *nuevo = crear_nodo(a, b);
-    if (*first_ptr == NULL) {
-        *first_ptr = nuevo;
-        return;
+    if (nuevo == NULL) return false;
+    if (*head == NULL) {
+        *head = nuevo;
+        return true;
     }
-    node_t *ptr = *first_ptr;
+    node_t *ptr = *head;
     while (ptr->next != NULL) {
         ptr = ptr->next;
     }
     ptr->next = nuevo;
+    return true;
 }
 
-// Ejemplo 3: Eliminación al inicio en O(1) (Pop en Pila)
-int eliminar_inicio(node_t **first_ptr, int *a_out, double *b_out) {
-    if (*first_ptr == NULL) return 0;
-    node_t *temp = *first_ptr;
-    if (a_out) *a_out = temp->a;
-    if (b_out) *b_out = temp->b;
-    *first_ptr = temp->next;
+bool eliminar_inicio(node_t **head, int *a_out, double *b_out) {
+    if (head == NULL || *head == NULL) return false;
+    node_t *temp = *head;
+    if (a_out != NULL) *a_out = temp->a;
+    if (b_out != NULL) *b_out = temp->b;
+    *head = temp->next;
     free(temp);
-    return 1;
+    return true;
 }
 \end{lstlisting}
 
 \subsection{Salida Verificada del Programa de Ejemplos}
 \begin{tcolorbox}[colback=slate,coltext=white,boxrule=0pt,arc=2pt,fontupper=\ttfamily\footnotesize]
 --- Ejemplo A: Lista inicial (traza de clase) ---\\
-first\_ptr -> [a=16 | b=5.5] -> [a=21 | b=3.5] -> [a=30 | b=7.5] -> NULL\\[4pt]
-{[BuscarLista x=21]} ENCONTRADO en 0000018E4B5B14E0 -> (a=21, b=3.5)\\
-{[BuscarLista x=5]} NO ENCONTRADO (retorno NULL)\\[4pt]
+first\_ptr -> [a=16 | b=5.50] -> [a=21 | b=3.50] -> [a=30 | b=7.50] -> NULL\\
+Longitud actual: 3 nodos\\[4pt]
+{[buscar\_lista x=21]} ENCONTRADO en 0x55a1c2e112e0 -> (a=21, b=3.50)\\
+{[buscar\_lista x=5]} NO ENCONTRADO (retorno NULL)\\[4pt]
 --- Ejemplo B: Tras insertar\_inicio (Push a=99, b=1.25) en O(1) ---\\
-first\_ptr -> [a=99 | b=1.2] -> [a=16 | b=5.5] -> [a=21 | b=3.5] -> [a=30 | b=7.5] -> NULL\\[4pt]
+first\_ptr -> [a=99 | b=1.25] -> [a=16 | b=5.50] -> [a=21 | b=3.50] -> [a=30 | b=7.50] -> NULL\\[4pt]
 {[Pop / eliminar\_inicio]} Nodo extraido: a=99, b=1.25\\[4pt]
 --- Ejemplo C: Lista tras eliminar\_inicio (Pop) en O(1) ---\\
-first\_ptr -> [a=16 | b=5.5] -> [a=21 | b=3.5] -> [a=30 | b=7.5] -> NULL\\[4pt]
---- Ejemplo D: Lista tras liberar\_lista() ---\\
+first\_ptr -> [a=16 | b=5.50] -> [a=21 | b=3.50] -> [a=30 | b=7.50] -> NULL\\[4pt]
+--- Ejemplo D: Lista tras invertir\_lista() en O(n) ---\\
+first\_ptr -> [a=30 | b=7.50] -> [a=21 | b=3.50] -> [a=16 | b=5.50] -> NULL\\[4pt]
+{[eliminar\_por\_valor x=21]} Nodo eliminado correctamente.\\[4pt]
+--- Ejemplo E: Lista tras eliminar\_por\_valor(21) ---\\
+first\_ptr -> [a=30 | b=7.50] -> [a=16 | b=5.50] -> NULL\\[4pt]
+--- Ejemplo F: Lista tras liberar\_lista() ---\\
 first\_ptr -> NULL
 \end{tcolorbox}
 
@@ -544,7 +547,7 @@ first\_ptr -> NULL
 \begin{enumerate}[label=\textbf{\arabic*.}]
     \item \textbf{Flexibilidad estructural:} Las listas simplemente enlazadas superan el límite de tamaño fijo de los arreglos contiguos al enlazar nodos dispersos mediante apuntadores autorreferenciados (\texttt{struct node *next}).
     \item \textbf{Dominio del modelo de memoria en C:} El código analizado en clase demuestra que los apuntadores pueden enlazar indistintamente direcciones del \textbf{Stack} y del \textbf{Heap}, pero exige disciplina estricta: únicamente los bloques creados con \texttt{malloc()} deben liberarse con \texttt{free()}, asignando \texttt{NULL} posteriormente para prevenir punteros colgantes.
-    \item \textbf{Compromiso de complejidad ($\mathcal{O}(1)$ vs. $\mathcal{O}(n)$):} Mientras que la búsqueda (\texttt{BuscarLista}) y el recorrido requieren tiempo lineal $\mathcal{O}(n)$, la inserción y eliminación al inicio se ejecutan en tiempo constante $\mathcal{O}(1)$, lo que convierte a la lista simplemente enlazada en la estructura base ideal para construir pilas (\textit{Stacks}) dinámicas.
+    \item \textbf{Compromiso de complejidad ($\mathcal{O}(1)$ vs. $\mathcal{O}(n)$):} Mientras que la búsqueda (\texttt{buscar\_lista}) y el recorrido requieren tiempo lineal $\mathcal{O}(n)$, la inserción y eliminación al inicio se ejecutan en tiempo constante $\mathcal{O}(1)$, lo que convierte a la lista simplemente enlazada en la estructura base ideal para construir pilas (\textit{Stacks}) dinámicas.
 \end{enumerate}
 
 \end{document}

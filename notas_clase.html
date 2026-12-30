@@ -266,5 +266,260 @@
       <p>Un detalle fundamental de sintaxis en C es que dentro del bloque todavía no existe el alias <code>node_t</code>, porque el compilador aún está leyendo la definición. Por ello, el enlace debe declararse explícitamente como <code>struct node *next;</code> y no como <code>node_t *next;</code>.</p>
     </div>
   </section>
+
+  <section class="grid sec">
+    <div class="col-main measure">
+      <h2>Memoria híbrida: 4 nodos automáticos en Stack enlazados a un 5.º nodo en Heap</h2>
+      <p>Los apuntadores en C no distinguen si una dirección pertenece al <strong>Stack</strong> o al <strong>Heap</strong>: ambos comparten el mismo espacio de direcciones virtuales. En <code>src/main.c</code>, los nodos <code>node_1</code> a <code>node_4</code> viven en el marco de pila de <code>main()</code>, mientras que el quinto nodo se reserva dinámicamente con <code>malloc(sizeof(node_t))</code> en el Heap.</p>
+    </div>
+
+    <div class="col-full">
+      <figure>
+        <p class="fig-title">Mapa de enlaces de la lista híbrida (Stack + Heap)</p>
+        <svg viewBox="0 0 980 260" role="img" aria-label="Diagrama de memoria híbrida con cuatro nodos en Stack y un quinto nodo en Heap">
+          <defs>
+            <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D4ED8" />
+            </marker>
+            <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#047857" />
+            </marker>
+          </defs>
+
+          <!-- Regiones de memoria -->
+          <rect x="12" y="16" width="738" height="218" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4" />
+          <text x="28" y="40" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700" fill="#1E3A8A">STACK (marco de pila de main)</text>
+
+          <rect x="768" y="16" width="200" height="218" rx="8" fill="#ECFDF5" stroke="#047857" stroke-width="1.4" stroke-dasharray="6 4" />
+          <text x="784" y="40" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700" fill="#065F46">HEAP (malloc)</text>
+
+          <!-- first_ptr -->
+          <rect x="28" y="88" width="104" height="58" rx="6" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.8" />
+          <text x="80" y="112" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#1E3A8A">first_ptr</text>
+          <text x="80" y="132" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#475569">&amp;node_1</text>
+
+          <!-- node_1 -->
+          <rect x="164" y="88" width="122" height="58" rx="6" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.4" />
+          <line x1="206" y1="88" x2="206" y2="146" stroke="#CBD5E1" stroke-width="1.2" />
+          <line x1="252" y1="88" x2="252" y2="146" stroke="#CBD5E1" stroke-width="1.2" />
+          <text x="185" y="121" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#0F172A">45</text>
+          <text x="229" y="121" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#0F172A">5.00</text>
+          <circle cx="269" cy="117" r="4" fill="#1D4ED8" />
+          <text x="225" y="168" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#475569">node_1</text>
+
+          <!-- node_2 -->
+          <rect x="316" y="88" width="122" height="58" rx="6" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.4" />
+          <line x1="358" y1="88" x2="358" y2="146" stroke="#CBD5E1" stroke-width="1.2" />
+          <line x1="404" y1="88" x2="404" y2="146" stroke="#CBD5E1" stroke-width="1.2" />
+          <text x="337" y="121" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#0F172A">85</text>
+          <text x="381" y="121" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#0F172A">10.50</text>
+          <circle cx="421" cy="117" r="4" fill="#1D4ED8" />
+          <text x="377" y="168" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#475569">node_2</text>
+
+          <!-- node_3 -->
+          <rect x="468" y="88" width="122" height="58" rx="6" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.4" />
+          <line x1="510" y1="88" x2="510" y2="146" stroke="#CBD5E1" stroke-width="1.2" />
+          <line x1="556" y1="88" x2="556" y2="146" stroke="#CBD5E1" stroke-width="1.2" />
+          <text x="489" y="121" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#0F172A">56</text>
+          <text x="533" y="121" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#0F172A">20.40</text>
+          <circle cx="573" cy="117" r="4" fill="#1D4ED8" />
+          <text x="529" y="168" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#475569">node_3</text>
+
+          <!-- node_4 -->
+          <rect x="614" y="88" width="122" height="58" rx="6" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.4" />
+          <line x1="656" y1="88" x2="656" y2="146" stroke="#CBD5E1" stroke-width="1.2" />
+          <line x1="702" y1="88" x2="702" y2="146" stroke="#CBD5E1" stroke-width="1.2" />
+          <text x="635" y="121" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#0F172A">76</text>
+          <text x="679" y="121" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#0F172A">36.80</text>
+          <circle cx="719" cy="117" r="4" fill="#047857" />
+          <text x="675" y="168" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#475569">node_4</text>
+
+          <!-- 5to nodo (Heap) -->
+          <rect x="786" y="88" width="166" height="58" rx="6" fill="#FFFFFF" stroke="#047857" stroke-width="2" />
+          <line x1="832" y1="88" x2="832" y2="146" stroke="#A7F3D0" stroke-width="1.2" />
+          <line x1="888" y1="88" x2="888" y2="146" stroke="#A7F3D0" stroke-width="1.2" />
+          <text x="809" y="121" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#065F46">102</text>
+          <text x="860" y="121" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#065F46">78.40</text>
+          <text x="920" y="121" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#047857">NULL</text>
+          <text x="869" y="168" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#065F46">*node_4.next</text>
+          <text x="869" y="210" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#065F46">Unico nodo liberado con free()</text>
+
+          <!-- Flechas -->
+          <line x1="132" y1="117" x2="161" y2="117" stroke="#1D4ED8" stroke-width="1.8" marker-end="url(#arrow-blue)" />
+          <line x1="273" y1="117" x2="313" y2="117" stroke="#1D4ED8" stroke-width="1.8" marker-end="url(#arrow-blue)" />
+          <line x1="425" y1="117" x2="465" y2="117" stroke="#1D4ED8" stroke-width="1.8" marker-end="url(#arrow-blue)" />
+          <line x1="577" y1="117" x2="611" y2="117" stroke="#1D4ED8" stroke-width="1.8" marker-end="url(#arrow-blue)" />
+          <line x1="723" y1="117" x2="783" y2="117" stroke="#047857" stroke-width="2" marker-end="url(#arrow-green)" />
+        </svg>
+        <figcaption>Figura 1. Cada nodo almacena tres campos (<code>a</code>, <code>b</code>, <code>next</code>). El puntero <code>node_4.next</code> cruza la frontera del Stack hacia el bloque de 24 bytes asignado dinámicamente en el Heap.</figcaption>
+      </figure>
+
+      <div class="strip-3">
+        <div class="strip-item">
+          <h3>Operador <code>.</code> vs. <code>-&gt;</code></h3>
+          <p>Sobre estructuras directas en el Stack se usa punto (<code>node_1.next</code>). A través de apuntadores como <code>node_4.next</code> o <code>ptr</code> se usa flecha (<code>ptr-&gt;a</code>), equivalente a <code>(*ptr).a</code>.</p>
+        </div>
+        <div class="strip-item">
+          <h3><code>malloc()</code> seguro en ISO C11</h3>
+          <p>En C no se requiere cast explícito sobre <code>void *</code>. Siempre debe comprobarse <code>if (node_4.next == NULL)</code> y retornar <code>EXIT_FAILURE</code> si el sistema niega la memoria.</p>
+        </div>
+        <div class="strip-item">
+          <h3><code>free()</code> solo sobre el Heap</h3>
+          <p>Únicamente se libera <code>node_4.next</code> y se asigna <code>NULL</code> después para evitar <em>dangling pointers</em>. Invocar <code>free()</code> sobre nodos del Stack produce comportamiento indefinido.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="grid sec">
+    <div class="col-left">
+      <h2>Traza visual de <code>buscar_lista</code> en tiempo lineal <code>O(n)</code></h2>
+    </div>
+    <div class="col-right measure">
+      <p>Como los nodos están dispersos en memoria, localizar un entero <code>x</code> exige avanzar puntero a puntero desde la cabeza hasta hallar <code>ptr-&gt;a == x</code> o alcanzar el centinela <code>NULL</code>.</p>
+      <pre><code><span class="ty">node_t</span> *buscar_lista(<span class="ty">node_t</span> *head, <span class="ty">int</span> x) {
+    <span class="kw">for</span> (<span class="ty">node_t</span> *ptr = head; ptr != <span class="kw">NULL</span>; ptr = ptr-&gt;next) {
+        <span class="kw">if</span> (ptr-&gt;a == x) {
+            <span class="kw">return</span> ptr; <span class="cm">// Direccion del nodo encontrado</span>
+        }
+    }
+    <span class="kw">return</span> <span class="kw">NULL</span>;        <span class="cm">// No encontrado tras recorrer toda la lista</span>
+}</code></pre>
+    </div>
+
+    <div class="col-full">
+      <figure>
+        <p class="fig-title">Traza paso a paso sobre la lista <code>[16 | 5.50] -&gt; [21 | 3.50] -&gt; [30 | 7.50] -&gt; NULL</code></p>
+        <svg viewBox="0 0 980 250" role="img" aria-label="Traza visual de buscar_lista para x igual a 21 y x igual a 5">
+          <defs>
+            <marker id="arr-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D4ED8" />
+            </marker>
+            <marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#047857" />
+            </marker>
+          </defs>
+
+          <!-- Fila 1: Caso exitoso x = 21 -->
+          <text x="16" y="28" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700" fill="#065F46">Caso 1: buscar_lista(head, 21) — Búsqueda exitosa en 2 comparaciones</text>
+
+          <rect x="16" y="46" width="150" height="48" rx="6" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" />
+          <text x="91" y="75" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#334155">16 != 21 (avanza)</text>
+
+          <rect x="216" y="46" width="170" height="48" rx="6" fill="#ECFDF5" stroke="#047857" stroke-width="2" />
+          <text x="301" y="75" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#065F46">21 == 21 -&gt; return ptr</text>
+
+          <rect x="436" y="46" width="150" height="48" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="4 3" />
+          <text x="511" y="75" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#94A3B8">[30 | 7.50] (no visitado)</text>
+
+          <line x1="166" y1="70" x2="213" y2="70" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-g)" />
+          <line x1="386" y1="70" x2="433" y2="70" stroke="#CBD5E1" stroke-width="1.4" stroke-dasharray="4 3" />
+
+          <!-- Fila 2: Caso infructuoso x = 5 -->
+          <text x="16" y="144" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700" fill="#1E3A8A">Caso 2: buscar_lista(head, 5) — Peor caso O(n), retorno NULL</text>
+
+          <rect x="16" y="162" width="150" height="48" rx="6" fill="#F8FAFC" stroke="#1D4ED8" stroke-width="1.4" />
+          <text x="91" y="191" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#0F172A">16 != 5</text>
+
+          <rect x="216" y="162" width="150" height="48" rx="6" fill="#F8FAFC" stroke="#1D4ED8" stroke-width="1.4" />
+          <text x="291" y="191" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#0F172A">21 != 5</text>
+
+          <rect x="416" y="162" width="150" height="48" rx="6" fill="#F8FAFC" stroke="#1D4ED8" stroke-width="1.4" />
+          <text x="491" y="191" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#0F172A">30 != 5</text>
+
+          <rect x="616" y="162" width="180" height="48" rx="6" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2" />
+          <text x="706" y="191" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#1E3A8A">ptr == NULL -&gt; return NULL</text>
+
+          <line x1="166" y1="186" x2="213" y2="186" stroke="#1D4ED8" stroke-width="1.8" marker-end="url(#arr-b)" />
+          <line x1="366" y1="186" x2="413" y2="186" stroke="#1D4ED8" stroke-width="1.8" marker-end="url(#arr-b)" />
+          <line x1="566" y1="186" x2="613" y2="186" stroke="#1D4ED8" stroke-width="1.8" marker-end="url(#arr-b)" />
+        </svg>
+        <figcaption>Figura 2. Comparación entre búsqueda exitosa (terminación temprana al hallar <code>x = 21</code>) y peor caso (<code>x = 5</code>), que obliga a visitar los <code>n</code> nodos hasta llegar a <code>NULL</code>.</figcaption>
+      </figure>
+
+      <blockquote>En una lista enlazada, cada salto <code>ptr = ptr-&gt;next</code> depende de la dirección recién leída (<em>pointer chasing</em>): además del costo asintótico <code>O(n)</code>, la dispersión en memoria incrementa los fallos de caché respecto a un arreglo contiguo.</blockquote>
+    </div>
+  </section>
+
+  <section class="grid sec">
+    <div class="col-left">
+      <h2>Extensión natural a Pila dinámica (<em>Stack</em> LIFO)</h2>
+    </div>
+    <div class="col-right measure">
+      <p>Al restringir todas las inserciones y extracciones exclusivamente al puntero de cabeza (renombrando conceptualmente <code>first_ptr</code> como <code>top</code>), la lista simplemente enlazada se comporta exactamente como una <strong>Pila (<em>Stack</em>)</strong> bajo disciplina <strong>LIFO</strong> (<em>Last-In, First-Out</em>), sin límite fijo de capacidad.</p>
+      <pre><code><span class="cm">// Push en O(1): insertar_inicio(&amp;top, 99, 1.25)</span>
+<span class="ty">node_t</span> *nuevo = crear_nodo(a, b);
+nuevo-&gt;next = *top;
+*top = nuevo;
+
+<span class="cm">// Pop en O(1): eliminar_inicio(&amp;top, &amp;a_out, &amp;b_out)</span>
+<span class="ty">node_t</span> *temp = *top;
+*top = temp-&gt;next;
+free(temp);</code></pre>
+    </div>
+
+    <div class="col-full">
+      <figure>
+        <p class="fig-title">Operaciones <code>Push</code> y <code>Pop</code> en el tope (<code>top</code>) en tiempo constante <code>O(1)</code></p>
+        <svg viewBox="0 0 980 210" role="img" aria-label="Diagrama de Pila LIFO implementada sobre lista simplemente enlazada">
+          <defs>
+            <marker id="arr-s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D4ED8" />
+            </marker>
+            <marker id="arr-e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#047857" />
+            </marker>
+          </defs>
+
+          <!-- top pointer -->
+          <rect x="20" y="74" width="96" height="52" rx="6" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.8" />
+          <text x="68" y="96" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#1E3A8A">top</text>
+          <text x="68" y="114" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#475569">(first_ptr)</text>
+
+          <!-- Nuevo nodo Push -->
+          <rect x="166" y="74" width="150" height="52" rx="6" fill="#ECFDF5" stroke="#047857" stroke-width="2" />
+          <text x="241" y="105" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#065F46">[a=99 | b=1.25]</text>
+          <text x="241" y="54" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="700" fill="#047857">Push / Pop O(1)</text>
+          <path d="M 241 60 L 241 72" stroke="#047857" stroke-width="1.6" marker-end="url(#arr-e)" />
+
+          <!-- Resto de la pila -->
+          <rect x="366" y="74" width="150" height="52" rx="6" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.4" />
+          <text x="441" y="105" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#0F172A">[a=16 | b=5.50]</text>
+
+          <rect x="566" y="74" width="150" height="52" rx="6" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.4" />
+          <text x="641" y="105" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#0F172A">[a=21 | b=3.50]</text>
+
+          <rect x="766" y="74" width="150" height="52" rx="6" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.4" />
+          <text x="841" y="105" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#0F172A">[a=30 | b=7.50]</text>
+
+          <text x="950" y="105" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#475569">NULL</text>
+
+          <line x1="116" y1="100" x2="163" y2="100" stroke="#1D4ED8" stroke-width="1.8" marker-end="url(#arr-s)" />
+          <line x1="316" y1="100" x2="363" y2="100" stroke="#047857" stroke-width="1.8" marker-end="url(#arr-e)" />
+          <line x1="516" y1="100" x2="563" y2="100" stroke="#1D4ED8" stroke-width="1.8" marker-end="url(#arr-s)" />
+          <line x1="716" y1="100" x2="763" y2="100" stroke="#1D4ED8" stroke-width="1.8" marker-end="url(#arr-s)" />
+          <line x1="916" y1="100" x2="930" y2="100" stroke="#475569" stroke-width="1.4" />
+
+          <text x="241" y="156" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" fill="#475569">Último en entrar, primero en salir (LIFO) sin desplazar elementos en RAM</text>
+        </svg>
+        <figcaption>Figura 3. Tanto <code>insertar_inicio</code> (Push) como <code>eliminar_inicio</code> (Pop) reasignan únicamente dos punteros en tiempo <code>O(1)</code>.</figcaption>
+      </figure>
+
+      <div class="strip-3">
+        <div class="strip-item">
+          <h3>Push en <code>O(1)</code></h3>
+          <p><code>insertar_inicio()</code> enlaza el nuevo nodo frente al antiguo tope sin recorrer la lista ni reasignar memoria contigua.</p>
+        </div>
+        <div class="strip-item">
+          <h3>Pop en <code>O(1)</code></h3>
+          <p><code>eliminar_inicio()</code> recupera opcionalmente <code>a</code> y <code>b</code>, actualiza <code>*head</code> al sucesor y libera el nodo extraído con <code>free()</code>.</p>
+        </div>
+        <div class="strip-item">
+          <h3>Cero fugas de memoria</h3>
+          <p>Al concluir, <code>liberar_lista(&amp;head)</code> recorre y libera cada bloque dinámico restante, validado con AddressSanitizer y Valgrind.</p>
+        </div>
+      </div>
+    </div>
+  </section>
 </body>
 </html>

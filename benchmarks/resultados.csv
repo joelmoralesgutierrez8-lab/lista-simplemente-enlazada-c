@@ -1,0 +1,17 @@
+n,estructura,operacion,tiempo_ms,tiempo_us
+1000,linked_list,insercion_inicio,0.000051,0.0513
+1000,dynamic_array,insercion_inicio,0.000522,0.5221
+1000,linked_list,recorrido_secuencial,0.004399,4.3987
+1000,dynamic_array,recorrido_secuencial,0.002866,2.8662
+10000,linked_list,insercion_inicio,0.000029,0.0289
+10000,dynamic_array,insercion_inicio,0.005030,5.0297
+10000,linked_list,recorrido_secuencial,0.039382,39.3824
+10000,dynamic_array,recorrido_secuencial,0.025709,25.7095
+100000,linked_list,insercion_inicio,0.000029,0.0292
+100000,dynamic_array,insercion_inicio,0.040858,40.8582
+100000,linked_list,recorrido_secuencial,0.315212,315.2121
+100000,dynamic_array,recorrido_secuencial,0.157952,157.9518
+1000000,linked_list,insercion_inicio,0.000091,0.0913
+1000000,dynamic_array,insercion_inicio,1.312844,1312.8445
+1000000,linked_list,recorrido_secuencial,4.629685,4629.6854
+1000000,dynamic_array,recorrido_secuencial,1.809107,1809.1074
