@@ -6,7 +6,7 @@
 
 **Autor:** Joel Morales Gutiérrez  
 **Materia:** Algoritmos y Estructuras de Datos  
-**Institución:** Unidad Profesional Interdisciplinaria de Ingeniería "Alejo Peralta" Puebla (UPIIP - IPN)
+**Institución:** Unidad Profesional Interdisciplinaria de Ingeniería "Alejo Peralta" Puebla (UPIIAP - IPN)
 
 ---
 
